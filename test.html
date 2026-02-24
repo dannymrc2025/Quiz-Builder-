@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico de Supabase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-2xl font-bold mb-6">🔍 Diagnóstico de Conexión Supabase</h1>
+        
+        <div id="resultados" class="space-y-4">
+            <!-- Los resultados aparecerán aquí -->
+        </div>
+        
+        <button onclick="ejecutarDiagnostico()" class="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700">
+            Ejecutar Diagnóstico
+        </button>
+        
+        <div class="mt-6 p-4 bg-gray-200 rounded-lg">
+            <h3 class="font-bold mb-2">Instrucciones:</h3>
+            <ol class="list-decimal list-inside space-y-1 text-sm">
+                <li>Abre la consola del navegador (F12 → Console)</li>
+                <li>Haz clic en "Ejecutar Diagnóstico"</li>
+                <li>Revisa los resultados abajo</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://tnmyqquapdqwhktbgajx.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRubXlxcXVhcGRxd2hrdGJnYWp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4NTMwOTksImV4cCI6MjA4NzQyOTA5OX0.NZ4ZW5OhLFLykyjt3QwfBaNrknSTya8fe-fm3rspeDc';
+        
+        let supabaseClient;
+        let resultadosDiv;
+        
+        function agregarResultado(mensaje, tipo = 'info') {
+            const colores = {
+                exito: 'bg-green-100 border-green-500 text-green-800',
+                error: 'bg-red-100 border-red-500 text-red-800',
+                info: 'bg-blue-100 border-blue-500 text-blue-800',
+                warning: 'bg-yellow-100 border-yellow-500 text-yellow-800'
+            };
+            
+            const div = document.createElement('div');
+            div.className = `p-4 rounded-lg border-l-4 ${colores[tipo]}`;
+            div.innerHTML = mensaje;
+            resultadosDiv.appendChild(div);
+        }
+        
+        async function ejecutarDiagnostico() {
+            resultadosDiv = document.getElementById('resultados');
+            resultadosDiv.innerHTML = '';
+            
+            // 1. Verificar URL y Key
+            agregarResultado('<strong>Paso 1:</strong> Verificando credenciales...', 'info');
+            
+            if (SUPABASE_URL.includes('TU_SUPABASE')) {
+                agregarResultado('❌ <strong>Error:</strong> La URL de Supabase no está configurada', 'error');
+                return;
+            }
+            agregarResultado('✅ URL configurada: ' + SUPABASE_URL, 'exito');
+            
+            if (SUPABASE_ANON_KEY.includes('TU_SUPABASE')) {
+                agregarResultado('❌ <strong>Error:</strong> La clave de Supabase no está configurada', 'error');
+                return;
+            }
+            agregarResultado('✅ Clave configurada (primeros 20 caracteres): ' + SUPABASE_ANON_KEY.substring(0, 20) + '...', 'exito');
+            
+            // 2. Inicializar cliente
+            agregarResultado('<strong>Paso 2:</strong> Inicializando cliente Supabase...', 'info');
+            
+            try {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                agregarResultado('✅ Cliente Supabase creado correctamente', 'exito');
+            } catch (error) {
+                agregarResultado('❌ <strong>Error al crear cliente:</strong> ' + error.message, 'error');
+                return;
+            }
+            
+            // 3. Probar conexión - Leer quizzes
+            agregarResultado('<strong>Paso 3:</strong> Probando conexión (SELECT)...', 'info');
+            
+            try {
+                const { data, error, status } = await supabaseClient
+                    .from('quizzes')
+                    .select('*')
+                    .limit(5);
+                
+                console.log('SELECT quizzes:', { data, error, status });
+                
+                if (error) {
+                    agregarResultado('❌ <strong>Error en SELECT:</strong> ' + error.message + '<br><code>' + JSON.stringify(error) + '</code>', 'error');
+                    
+                    if (error.message.includes('relation') || error.message.includes('does not exist')) {
+                        agregarResultado('⚠️ <strong>Solución:</strong> La tabla "quizzes" no existe. Ejecuta el SQL en Supabase.', 'warning');
+                    }
+                    if (error.message.includes('policy') || error.message.includes('permission')) {
+                        agregarResultado('⚠️ <strong>Solución:</strong> No hay políticas RLS. Ejecuta el SQL para crear las políticas.', 'warning');
+                    }
+                } else {
+                    agregarResultado('✅ <strong>SELECT exitoso:</strong> Se encontraron ' + (data ? data.length : 0) + ' quizzes', 'exito');
+                    if (data && data.length > 0) {
+                        agregarResultado('📋 <strong>Quizzes encontrados:</strong><br><code>' + JSON.stringify(data, null, 2) + '</code>', 'info');
+                    }
+                }
+            } catch (e) {
+                agregarResultado('❌ <strong>Excepción en SELECT:</strong> ' + e.message, 'error');
+                return;
+            }
+            
+            // 4. Probar INSERT
+            agregarResultado('<strong>Paso 4:</strong> Probando INSERT...', 'info');
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('quizzes')
+                    .insert({ titulo: 'Test de conexión', descripcion: 'Prueba' })
+                    .select();
+                
+                console.log('INSERT quiz:', { data, error });
+                
+                if (error) {
+                    agregarResultado('❌ <strong>Error en INSERT:</strong> ' + error.message + '<br><code>' + JSON.stringify(error) + '</code>', 'error');
+                } else {
+                    agregarResultado('✅ <strong>INSERT exitoso:</strong> Quiz creado con ID ' + (data ? data[0]?.id : 'N/A'), 'exito');
+                    
+                    // Guardar el ID para borrar después
+                    const testId = data ? data[0]?.id : null;
+                    
+                    if (testId) {
+                        // 5. Probar UPDATE
+                        agregarResultado('<strong>Paso 5:</strong> Probando UPDATE...', 'info');
+                        
+                        const { error: errorUpdate } = await supabaseClient
+                            .from('quizzes')
+                            .update({ activo: true })
+                            .eq('id', testId);
+                        
+                        if (errorUpdate) {
+                            agregarResultado('❌ <strong>Error en UPDATE:</strong> ' + errorUpdate.message, 'error');
+                        } else {
+                            agregarResultado('✅ <strong>UPDATE exitoso:</strong> Quiz actualizado', 'exito');
+                        }
+                        
+                        // 6. Probar DELETE
+                        agregarResultado('<strong>Paso 6:</strong> Probando DELETE...', 'info');
+                        
+                        const { error: errorDelete } = await supabaseClient
+                            .from('quizzes')
+                            .delete()
+                            .eq('id', testId);
+                        
+                        if (errorDelete) {
+                            agregarResultado('❌ <strong>Error en DELETE:</strong> ' + errorDelete.message, 'error');
+                        } else {
+                            agregarResultado('✅ <strong>DELETE exitoso:</strong> Quiz de prueba eliminado', 'exito');
+                        }
+                    }
+                }
+            } catch (e) {
+                agregarResultado('❌ <strong>Excepción:</strong> ' + e.message, 'error');
+            }
+            
+            // Resumen final
+            agregarResultado('<strong>✅ Diagnóstico completado.</strong> Revisa los resultados arriba.', 'info');
+        }
+    </script>
+</body>
+</html>

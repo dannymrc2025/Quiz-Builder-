@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Prueba</title>
+</head>
+<body>
+<h1>Prueba de Conexion</h1>
+<p id="resultado">Cargando...</p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL = 'https://tnmyqquapdqwhktbgajx.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRubXlxcXVhcGRxd2hrdGJnYWp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4NTMwOTksImV4cCI6MjA4NzQyOTA5OX0.NZ4ZW5OhLFLykyjt3QwfBaNrknSTya8fe-fm3rspeDc';
+var client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+async function probar() {
+    try {
+        var res = await client.from('quizzes').select('*').limit(1);
+        if (res.error) {
+            document.getElementById('resultado').innerHTML = 'Error: ' + res.error.message;
+        } else {
+            document.getElementById('resultado').innerHTML = 'Conexion exitosa! Se encontraron ' + (res.data ? res.data.length : 0) + ' quizzes.';
+        }
+    } catch (e) {
+        document.getElementById('resultado').innerHTML = 'Excepcion: ' + e.message;
+    }
+}
+probar();
+</script>
+</body>
+</html>

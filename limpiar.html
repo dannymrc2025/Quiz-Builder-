@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Limpiar Base de Datos</title>
+</head>
+<body>
+<h1>Limpiar Base de Datos</h1>
+<p id="estado">Conectando...</p>
+<button id="btn-limpiar" onclick="limpiarTodo()" style="display:none;padding:20px;background:#dc2626;color:white;border:none;border-radius:8px;font-size:18px;cursor:pointer;">ELIMINAR TODOS LOS QUIZZES Y RESULTADOS</button>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL = 'https://tnmyqquapdqwhktbgajx.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRubXlxcXVhcGRxd2hrdGJnYWp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4NTMwOTksImV4cCI6MjA4NzQyOTA5OX0.NZ4ZW5OhLFLykyjt3QwfBaNrknSTya8fe-fm3rspeDc';
+var client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function verificar() {
+    var quizzes = await client.from('quizzes').select('*');
+    var preguntas = await client.from('preguntas').select('*');
+    var resultados = await client.from('resultados').select('*');
+    
+    var texto = '<h2>Estado actual:</h2>';
+    texto += '<p>Quizzes: ' + (quizzes.data ? quizzes.data.length : 0) + '</p>';
+    texto += '<p>Preguntas: ' + (preguntas.data ? preguntas.data.length : 0) + '</p>';
+    texto += '<p>Resultados: ' + (resultados.data ? resultados.data.length : 0) + '</p>';
+    texto += '<br>';
+    
+    if (quizzes.data && quizzes.data.length > 0) {
+        document.getElementById('btn-limpiar').style.display = 'block';
+    }
+    
+    document.getElementById('estado').innerHTML = texto;
+}
+
+async function limpiarTodo() {
+    if (!confirm('Esto eliminara TODOS los datos. Continuar?')) return;
+    
+    document.getElementById('estado').innerHTML = 'Eliminando...';
+    
+    var r1 = await client.from('resultados').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    var r2 = await client.from('preguntas').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    var r3 = await client.from('quizzes').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    
+    var texto = '<h2>Resultado:</h2>';
+    texto += '<p>Resultados eliminados: ' + (r1.error ? 'ERROR: ' + r1.error.message : 'OK') + '</p>';
+    texto += '<p>Preguntas eliminadas: ' + (r2.error ? 'ERROR: ' + r2.error.message : 'OK') + '</p>';
+    texto += '<p>Quizzes eliminados: ' + (r3.error ? 'ERROR: ' + r3.error.message : 'OK') + '</p>';
+    
+    document.getElementById('estado').innerHTML = texto;
+    document.getElementById('btn-limpiar').style.display = 'none';
+}
+
+verificar();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Test Borrar Resultados</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<h1>Test Borrar Resultados</h1>
+<p>Abre la consola (F12) para ver los resultados</p>
+<script>
+var SUPABASE_URL = 'https://tnmyqquapdqwhktbgajx.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRubXlxcXVhcGRxd2hrdGJnYWp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4NTMwOTksImV4cCI6MjA4NzQyOTA5OX0.NZ4ZW5OhLFLykyjt3QwfBaNrknSTya8fe-fm3rspeDc';
+var client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function test() {
+    console.log('=== PASO 1: Obtener quizzes ===');
+    var quizzes = await client.from('quizzes').select('id, titulo');
+    console.log('Quizzes:', quizzes.data);
+    
+    if (quizzes.data && quizzes.data.length > 0) {
+        var quizId = quizzes.data[0].id;
+        console.log('=== PASO 2: Ver resultados del quiz ' + quizId + ' ===');
+        
+        var resultados = await client.from('resultados').select('*').eq('quiz_id', quizId);
+        console.log('Resultados encontrados:', resultados.data ? resultados.data.length : 0, resultados.data);
+        
+        console.log('=== PASO 3: Intentar borrar resultados ===');
+        var deleteResult = await client.from('resultados').delete().eq('quiz_id', quizId);
+        console.log('Resultado delete:', deleteResult);
+        
+        if (deleteResult.error) {
+            console.error('ERROR:', deleteResult.error);
+            alert('Error: ' + deleteResult.error.message);
+        } else {
+            console.log('Borrado exitoso');
+            alert('Resultados borrados correctamente');
+        }
+        
+        console.log('=== PASO 4: Verificar que se borraron ===');
+        var verificar = await client.from('resultados').select('*').eq('quiz_id', quizId);
+        console.log('Resultados despues de borrar:', verificar.data ? verificar.data.length : 0);
+    } else {
+        console.log('No hay quizzes');
+    }
+}
+
+test();
+</script>
+</body>
+</html>

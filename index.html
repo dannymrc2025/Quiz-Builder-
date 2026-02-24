@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz - Portal del Alumno</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div id="pantalla-inicio">
+<div class="login-card">
+<div class="quiz-icon">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M9 11l3 3L22 4"></path>
+<path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+</svg>
+</div>
+<h1>Portal del Alumno</h1>
+<p id="mensaje-inicio">Ingresa tus datos para comenzar</p>
+
+<div id="form-registro">
+<input type="text" id="nombre-alumno" placeholder="Tu nombre completo">
+<select id="grupo-alumno">
+<option value="">Selecciona tu grupo</option>
+<option value="2A">2A</option>
+<option value="2C">2C</option>
+<option value="2D">2D</option>
+<option value="2F Leona">2F Leona</option>
+</select>
+<button onclick="iniciarQuiz()">Comenzar Quiz</button>
+</div>
+
+<p id="error-inicio" class="error-msg hidden"></p>
+
+<a href="maestro.html" class="link-profesor">Soy profesor</a>
+</div>
+</div>
+
+<div id="pantalla-quiz" class="hidden">
+<div class="quiz-container">
+<div class="quiz-header">
+<div>
+<h1 id="quiz-titulo">Quiz</h1>
+<p id="quiz-descripcion"></p>
+</div>
+<div class="question-counter">
+<span id="pregunta-actual">1</span> / <span id="total-preguntas">10</span>
+</div>
+</div>
+
+<div class="progress-bar">
+<div class="progress-fill" id="progress-fill"></div>
+</div>
+
+<div id="contenedor-pregunta" class="question-card">
+<h2 id="texto-pregunta"></h2>
+<div id="opciones-container"></div>
+</div>
+
+<div class="quiz-navigation">
+<button id="btn-anterior" onclick="preguntaAnterior()" class="btn-secondary">Anterior</button>
+<button id="btn-siguiente" onclick="siguientePregunta()" class="btn-primary">Siguiente</button>
+<button id="btn-finalizar" onclick="finalizarQuiz()" class="btn-finish hidden">Finalizar</button>
+</div>
+</div>
+</div>
+
+<div id="pantalla-resultado" class="hidden">
+<div class="result-card">
+<div class="result-icon" id="result-icon"></div>
+<h1 id="resultado-titulo">Resultado</h1>
+<div class="result-score">
+<span id="calificacion-final">0</span>
+</div>
+<p id="resultado-mensaje"></p>
+<div class="result-details">
+<p>Respuestas correctas: <strong id="respuestas-correctas">0</strong></p>
+<p>Total de preguntas: <strong id="total-preguntas-result">0</strong></p>
+</div>
+<p class="result-final-message">Tu resultado ha sido guardado. Consulta a tu profesor para mas informacion.</p>
+</div>
+</div>
+
+<div id="pantalla-sin-quiz" class="hidden">
+<div class="login-card">
+<div class="warning-icon">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" y1="8" x2="12" y2="12"></line>
+<line x1="12" y1="16" x2="12.01" y2="16"></line>
+</svg>
+</div>
+<h1>No hay quiz activo</h1>
+<p>Tu profesor aun no ha activado un cuestionario. Por favor espera.</p>
+<a href="maestro.html" class="link-profesor">Soy profesor</a>
+</div>
+</div>
+
+<script src="js/supabase.js"></script>
+<script src="js/alumno.js"></script>
+</body>
+</html>

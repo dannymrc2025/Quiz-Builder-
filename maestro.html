@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Portal Maestro</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="pantalla-login">
+<div class="login-card">
+<h1>Portal del Maestro</h1>
+<p>Ingresa la contrasena</p>
+<form id="form-login">
+<input type="password" id="contrasena" placeholder="Contrasena">
+<button type="submit">Ingresar</button>
+</form>
+<p id="error-login" class="hidden error-msg">Contrasena incorrecta</p>
+<a href="index.html">Volver al alumno</a>
+</div>
+</div>
+
+<div id="panel-admin" class="hidden">
+<header>
+<h1>Panel de Administracion</h1>
+<button onclick="cerrarSesion()">Cerrar Sesion</button>
+</header>
+<main>
+<div class="tabs">
+<button onclick="cambiarPestana('quizzes')" id="tab-quizzes">Cuestionarios</button>
+<button onclick="cambiarPestana('resultados')" id="tab-resultados">Resultados</button>
+<button onclick="cambiarPestana('cargar')" id="tab-cargar">Cargar Quiz</button>
+</div>
+
+<div id="error-msg"></div>
+<div id="success-msg"></div>
+
+<div id="contenido-quizzes">
+<h2>Lista de Cuestionarios</h2>
+<p>Solo puede haber un cuestionario activo a la vez.</p>
+<div id="lista-quizzes"></div>
+<p id="sin-quizzes" class="hidden">No hay cuestionarios creados</p>
+</div>
+
+<div id="contenido-resultados" class="hidden">
+<h2>Resultados</h2>
+<button onclick="exportarResultadosCSV()">Exportar CSV</button>
+<select id="filtro-quiz" onchange="aplicarFiltros()"><option value="">Todos</option></select>
+<select id="filtro-grupo" onchange="aplicarFiltros()">
+<option value="">Todos</option>
+<option value="2A">2A</option>
+<option value="2C">2C</option>
+<option value="2D">2D</option>
+<option value="2F Leona">2F Leona</option>
+</select>
+<table>
+<thead><tr><th>Nombre</th><th>Grupo</th><th>Quiz</th><th>Calif</th><th>Fecha</th></tr></thead>
+<tbody id="tabla-resultados"></tbody>
+</table>
+<p id="sin-resultados" class="hidden">No hay resultados</p>
+</div>
+
+<div id="contenido-cargar" class="hidden">
+<h2>Cargar Quiz</h2>
+<p>Selecciona un archivo JSON</p>
+<div id="zona-carga" onclick="document.getElementById('input-archivo').click()">
+<input type="file" id="input-archivo" accept=".json" class="hidden" onchange="manejarArchivo(event)">
+<p>Haz clic para seleccionar archivo</p>
+</div>
+<div id="vista-previa" class="hidden">
+<p id="previa-titulo"></p>
+<p id="previa-info"></p>
+<button onclick="confirmarCarga()">Crear</button>
+<button onclick="cancelarCarga()">Cancelar</button>
+</div>
+</div>
+</main>
+</div>
+
+<div id="modal-eliminar" class="hidden">
+<div>
+<div class="modal-icon-warning">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+<line x1="12" y1="9" x2="12" y2="13"></line>
+<line x1="12" y1="17" x2="12.01" y2="17"></line>
+</svg>
+</div>
+<h3>Eliminar cuestionario</h3>
+<p>Esta accion no se puede deshacer. Se eliminaran todas las preguntas y resultados asociados.</p>
+<div class="modal-buttons">
+<button onclick="cerrarModalEliminar()" class="btn-cancel">Cancelar</button>
+<button onclick="confirmarEliminacion()" class="btn-confirm-delete">Eliminar</button>
+</div>
+</div>
+</div>
+
+<div id="modal-borrar-resultados" class="hidden">
+<div>
+<div class="modal-icon-warning" style="background:#fef2f2;color:#ef4444;">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+<polyline points="14 2 14 8 20 8"></polyline>
+<line x1="9" y1="15" x2="15" y2="15"></line>
+</svg>
+</div>
+<h3>Borrar resultados</h3>
+<p>Se eliminaran todos los resultados de este cuestionario. Esta accion no se puede deshacer.</p>
+<div class="modal-buttons">
+<button onclick="cerrarModalBorrarResultados()" class="btn-cancel">Cancelar</button>
+<button onclick="confirmarBorrarResultados()" class="btn-confirm-delete">Borrar</button>
+</div>
+</div>
+</div>
+
+<script src="js/supabase.js"></script>
+<script src="js/maestro.js"></script>
+</body>
+</html>

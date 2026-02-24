@@ -1,0 +1,66 @@
+{
+  "titulo": "Tipos de Energía",
+  "descripcion": "Evaluación sobre tipos y transformaciones de energía - Ciencias II Física",
+  "preguntas": [
+    {
+      "numero": 1,
+      "pregunta": "¿Cuál de las siguientes es un ejemplo de energía cinética?",
+      "opciones": {
+        "a": "Un resorte comprimido",
+        "b": "Una pelota rodando por el suelo",
+        "c": "Un libro sobre una mesa",
+        "d": "El agua almacenada en una presa"
+      },
+      "respuesta_correcta": "b",
+      "retroalimentacion": "La energía cinética es la energía del movimiento. Una pelota rodando está en movimiento, por lo tanto posee energía cinética."
+    },
+    {
+      "numero": 2,
+      "pregunta": "¿Qué tipo de energía tiene una roca en la cima de una montaña?",
+      "opciones": {
+        "a": "Energía cinética",
+        "b": "Energía química",
+        "c": "Energía potencial gravitatoria",
+        "d": "Energía térmica"
+      },
+      "respuesta_correcta": "c",
+      "retroalimentacion": "La energía potencial gravitatoria depende de la altura y la masa del objeto. A mayor altura, mayor energía potencial almacenada."
+    },
+    {
+      "numero": 3,
+      "pregunta": "La energía que se libera al quemar madera es un ejemplo de:",
+      "opciones": {
+        "a": "Energía nuclear",
+        "b": "Energía química",
+        "c": "Energía mecánica",
+        "d": "Energía eléctrica"
+      },
+      "respuesta_correcta": "b",
+      "retroalimentacion": "La energía química está almacenada en los enlaces entre átomos. Al quemar madera esos enlaces se rompen y liberan energía en forma de calor y luz."
+    },
+    {
+      "numero": 4,
+      "pregunta": "¿Cuál es el principio de conservación de la energía?",
+      "opciones": {
+        "a": "La energía se puede crear pero no destruir",
+        "b": "La energía se puede destruir pero no crear",
+        "c": "La energía ni se crea ni se destruye, solo se transforma",
+        "d": "La energía siempre se convierte en calor"
+      },
+      "respuesta_correcta": "c",
+      "retroalimentacion": "La ley de conservación de la energía establece que la energía total de un sistema aislado permanece constante, solo cambia de una forma a otra."
+    },
+    {
+      "numero": 5,
+      "pregunta": "Cuando enciendes un foco, ¿qué transformación de energía ocurre?",
+      "opciones": {
+        "a": "Energía química a energía mecánica",
+        "b": "Energía eléctrica a energía lumínica y térmica",
+        "c": "Energía cinética a energía potencial",
+        "d": "Energía solar a energía eléctrica"
+      },
+      "respuesta_correcta": "b",
+      "retroalimentacion": "Un foco transforma la energía eléctrica en luz (energía lumínica) y calor (energía térmica). No toda la energía se convierte en luz, por eso los focos se calientan."
+    }
+  ]
+}
